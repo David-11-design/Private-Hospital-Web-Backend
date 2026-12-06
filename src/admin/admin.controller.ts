@@ -1,6 +1,6 @@
 import { Body ,Controller, Get, Post } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { CreateEmployeeDto } from './DTOs/index.dto';
+import { CreateEmployeeDto, AsignEmployeeRoleDto } from './DTOs/index.dto';
 
 @Controller('admin')
 export class AdminController {
@@ -14,5 +14,15 @@ export class AdminController {
   @Get('get-employees')
   async getEmployees() {
     return await this.adminService.getEmployees();
+  }
+
+  @Post('asign-employee-role')
+  async asignEmployeeRole(@Body() dto: AsignEmployeeRoleDto) {
+    return await this.adminService.asignEmployeeRole(dto);
+  }
+
+  @Get('get-specialities')
+  async getSpecialities() {
+    return await this.adminService.getSpecialities();
   }
 }

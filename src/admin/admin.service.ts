@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import * as sql from 'mssql';
 import { DatabaseService } from '../dbservice/database.service';
-import { CreateEmployeeDto, AsignEmployeeRoleDto } from './DTOs/index.dto';
+import { CreateEmployeeDto, AsignEmployeeRoleDto, GenerateUsernameDto } from './DTOs/index.dto';
 import { CreateEmployee, AsignEmployeeRole } from './interfaces/index.interface'; 
 
 @Injectable()
@@ -50,16 +50,24 @@ export class AdminService {
         return resp.recordset.length > 0 ? resp.recordset : [];
     }
 
+    private generateUsername(dto: GenerateUsernameDto){
+        const employeeEmail = dto.username[0]+dto.fullname+"@hospital.com";
+
+        return {employeeId: dto.employeeId, roleId: dto.roleId, username: employeeEmail.toLowerCase(), password: "codSecrete324"};
+    }
+
     async asignEmployeeRole(dto: AsignEmployeeRoleDto): Promise<AsignEmployeeRole>{
         const req = await this.connection();
 
+        const data = this.generateUsername({employeeId: dto.employeeId, roleId: dto.roleId, username: dto.username, fullname: dto.fullname});
+
         const resp = await req
             .input('Type', sql.Int, 3)
-            .input('EmployeeId', sql.Int, dto.employeeId)
-            .input('RoleId', sql.Int, dto.roleId)
-            .input('Username', sql.NVarChar(100), dto.username)
-            .input('PasswordHash', sql.NVarChar(100), dto.password)
-            .input('IsActive', sql.Bit, dto.isActive)
+            .input('EmployeeId', sql.Int, data.employeeId)
+            .input('RoleId', sql.Int, data.roleId)
+            .input('Username', sql.NVarChar(100), data.username)
+            .input('PasswordHash', sql.NVarChar(100), data.password)
+            .input('IsActive', sql.Bit, 1)
             .output('CodResult', sql.NVarChar(3))
             .output('Message', sql.NVarChar(200))
             .execute('dbo.SP_Admin')
@@ -67,5 +75,15 @@ export class AdminService {
         const resul = { CodResult: resp.output.CodResult, Message: resp.output.Message }
         
         return resp.output.CodResult !== '000' ? resul : resul; 
+    }
+
+    async getSpecialities(){
+        const req = await this.connection();
+
+        const resp = await req
+            .input('Type', sql.Int, 4)
+            .execute('dbo.SP_Admin')
+        
+        return resp.recordset.length > 0 ? resp.recordset : [];
     }
 }

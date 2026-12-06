@@ -2,17 +2,14 @@ import { IsString, IsNumber, IsBoolean} from "class-validator";
 
 export class AsignEmployeeRoleDto{
     @IsNumber()
-    employeeId = Number;
+    employeeId!: number;
     
     @IsNumber()
-    roleId = Number;
+    roleId!: number;
     
     @IsString()
-    username = String;
-    
+    username!: string;
+
     @IsString()
-    password = String;
-    
-    @IsBoolean()
-    isActive = Boolean;
+    fullname!: string;
 }
